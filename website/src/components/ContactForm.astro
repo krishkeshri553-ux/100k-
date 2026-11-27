@@ -127,7 +127,7 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
   </div>
 </template>
 
-<script define:vars={{ email: site.email }}>
+<script define:vars={{ email: site.email, wa: site.whatsapp.number, waDisplay: site.whatsapp.display }}>
   // Inline (tiny) so the form logic has no extra request.
   const form = document.querySelector('[data-contact-form]');
   if (form) {
@@ -178,6 +178,12 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
     form.querySelectorAll('input, select, textarea').forEach((el) =>
       el.addEventListener('change', () => { if (el.name in messages) setError(el.name, ''); }));
 
+    function summaryText() {
+      const d = new FormData(form);
+      return ['Hi Longform Edits, here are my project details:', ...['name', 'email', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
+        .map((k) => `${k.replace('_', ' ')}: ${d.get(k) || '-'}`)].join('\n');
+    }
+
     function mailtoFallback() {
       const d = new FormData(form);
       const lines = ['name', 'email', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
@@ -192,7 +198,7 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
         ? 'Some details need another look — please check the highlighted fields.'
         : 'Sorry — your enquiry could not be sent from this page right now, and nothing has been submitted.';
       status.innerHTML = `<p><strong>${lead}</strong></p>` + (kind === 'invalid' ? '' :
-        `<p>Please email us instead — we've prepared the message for you: <a class="link" href="${mailtoFallback()}">open a pre-filled email to ${email}</a>.</p>`);
+        `<p>Please reach us directly instead — your details are already filled in: <a class="link" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(summaryText())}">send them on WhatsApp (${waDisplay})</a> or <a class="link" href="${mailtoFallback()}">open a pre-filled email to ${email}</a>.</p>`);
       status.focus();
     }
 

@@ -18,6 +18,16 @@ export const site = {
   /** PLACEHOLDER: confirm this inbox exists before launch. */
   email: 'hello@longformedits.com',
 
+  /**
+   * WhatsApp — the direct way to reach us. `number` is digits only with the
+   * country code (used in wa.me links); `display` is how it's shown.
+   */
+  whatsapp: {
+    number: '919142960017',
+    display: '+91 91429 60017',
+    message: 'Hi Longform Edits, I want to get my long-form videos edited.',
+  },
+
   /** Add real profile URLs when ready; empty strings are not rendered. */
   social: {
     youtube: '',
@@ -52,3 +62,7 @@ export const nav = [
   { label: 'Blog', href: '/blog/' },
   { label: 'Contact', href: '/contact/' },
 ] as const;
+
+/** WhatsApp chat link with a pre-filled first message. */
+export const whatsappUrl = (message: string = site.whatsapp.message) =>
+  `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(message)}`;

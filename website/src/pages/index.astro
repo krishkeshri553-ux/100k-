@@ -10,7 +10,8 @@ import FormatsRail from '../components/FormatsRail.astro';
 import ProcessWheel from '../components/ProcessWheel.astro';
 import Calculator from '../components/Calculator.astro';
 import Pricing from '../components/Pricing.astro';
-import BigMarquee from '../components/BigMarquee.astro';
+import WorkShowcase from '../components/WorkShowcase.astro';
+import { hasRealWork } from '../data/portfolio';
 import Fit from '../components/Fit.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
@@ -26,6 +27,7 @@ import { formatPrice, lowestPrice, facts } from '../config/pricing';
   <Hero />
   <Ticker />
   <Showreel />
+  {hasRealWork && <WorkShowcase />}
   <Problem />
   <Compare />
   <PinnedWords />
@@ -33,7 +35,6 @@ import { formatPrice, lowestPrice, facts } from '../config/pricing';
   <ProcessWheel />
   <Calculator />
   <Pricing />
-  <BigMarquee />
   <Fit />
   <Faq limit={6} more />
   <FinalCta />

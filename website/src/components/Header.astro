@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { nav as allNav, cta } from '../config/site';
+import { nav as allNav, cta, whatsappUrl } from '../config/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
 import { getPosts } from '../lib/blog';
 
 const hasPosts = (await getPosts()).length > 0;
@@ -24,7 +25,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
       </nav>
 
       <div class="hdr__actions">
-        <a href={cta.primary.href} class="btn btn--white btn--sm hdr__cta">{cta.primary.label} <span aria-hidden="true">↗</span></a>
+        <a href={cta.primary.href} class="btn btn--white btn--sm hdr__cta">{cta.primary.label} <span class="btn__arrow" aria-hidden="true">→</span></a>
         <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
           <span class="sr-only" data-nav-label>Open menu</span>
           <span class="hdr__burger" aria-hidden="true"><i></i><i></i></span>
@@ -45,6 +46,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
         ))}
       </ul>
       <a href={cta.primary.href} class="btn btn--block">{cta.primary.label} <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a href={whatsappUrl()} class="btn btn--ghost btn--block mnav__wa" target="_blank" rel="noopener"><WhatsAppIcon /> Chat on WhatsApp</a>
     </nav>
   </div>
 </header>
@@ -96,6 +98,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
     }
     .mnav__list a .mono { color: var(--brand); font-size: 0.7rem; transform: translateY(-0.5em); }
     .mnav__list a[aria-current='page'] { color: var(--brand); }
+    .mnav__wa { margin-top: var(--s-3); }
     .mnav__list li { opacity: 0; transform: translateY(10px); transition: opacity var(--t-med) var(--ease), transform var(--t-med) var(--ease); transition-delay: calc(var(--i) * 40ms); }
     .mnav.is-open .mnav__list li { opacity: 1; transform: none; }
   }

@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { site, nav as allNav, cta } from '../config/site';
+import { site, nav as allNav, cta, whatsappUrl } from '../config/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
 import { activeCategories } from '../lib/blog';
 import { formats } from '../data/services';
 
@@ -15,8 +16,8 @@ const year = new Date().getFullYear();
       <div class="ftr__brand">
         <a href="/" aria-label="Longform Edits — home"><Logo /></a>
         <p>Done-for-you long-form video editing for creators, podcasters, educators and brands. You film it. We edit it.</p>
-        <p><a class="ftr__mail" href={`mailto:${site.email}`}>✉ {site.email}</a></p>
-        <a href={cta.primary.href} class="btn btn--sm">{cta.primary.label} <span aria-hidden="true">↗</span></a>
+        <p class="ftr__contact"><a class="ftr__mail" href={whatsappUrl()} target="_blank" rel="noopener"><WhatsAppIcon /> {site.whatsapp.display}</a><a class="ftr__mail" href={`mailto:${site.email}`}>✉ {site.email}</a></p>
+        <a href={cta.primary.href} class="btn btn--sm">{cta.primary.label} <span class="btn__arrow" aria-hidden="true">→</span></a>
       </div>
       <nav class="ftr__col" aria-label="Footer">
         <h2 class="mono">Studio</h2>
@@ -24,7 +25,7 @@ const year = new Date().getFullYear();
       </nav>
       <div class="ftr__col">
         <h2 class="mono">Formats</h2>
-        <ul role="list">{formats.map((f) => <li><a href="/services/">{f.name}</a></li>)}</ul>
+        <ul role="list">{formats.map((f) => <li><a href="/services/#formats">{f.name}</a></li>)}</ul>
       </div>
       <div class="ftr__col">
         <h2 class="mono">{categories.length ? 'From the blog' : 'Legal'}</h2>
@@ -47,12 +48,14 @@ const year = new Date().getFullYear();
   .ftr__top { display: grid; gap: var(--s-7); }
   @media (min-width: 760px) { .ftr__top { grid-template-columns: 1.6fr 0.8fr 1fr 1fr; } }
   .ftr__brand { display: grid; gap: var(--s-4); justify-items: start; max-width: 22rem; font-size: 0.9rem; }
-  .ftr__mail { color: var(--ink-2); }
+  .ftr__contact { display: grid; gap: 0.4rem; }
+  .ftr__mail { color: var(--ink-2); display: inline-flex; align-items: center; gap: 0.45rem; }
   .ftr__mail:hover { color: var(--brand); }
-  .ftr__col h2 { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: var(--s-4); font-size: 0.625rem; }
+  .ftr__col h2 { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: var(--s-4); font-size: 0.75rem; }
   .ftr__col ul { display: grid; gap: 0.55rem; }
   .ftr__col a { color: var(--ink-2); font-size: 0.875rem; transition: color var(--t-fast); }
   .ftr__col a:hover { color: var(--brand); }
+  @media (max-width: 760px) { .ftr__col ul { gap: 0; } .ftr__col a, .ftr__mail { display: inline-flex; align-items: center; min-height: 2.75rem; } }
   .ftr__word { margin-top: var(--s-8); font-family: var(--font-display); font-weight: 900; font-size: clamp(3.5rem, 14.5vw, 15rem); line-height: 0.8; letter-spacing: -0.06em; text-align: center; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.12); user-select: none; white-space: nowrap; }
   .ftr__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); border-top: 1px solid var(--line); padding-top: var(--s-5); margin-top: var(--s-6); color: var(--muted); }
   .ftr__base a:hover { color: var(--brand); }

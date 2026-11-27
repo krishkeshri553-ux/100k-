@@ -1,0 +1,22 @@
+---
+/** Floating "Chat on WhatsApp" button, bottom-right on every page. */
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { site, whatsappUrl } from '../config/site';
+---
+<a class="waf" href={whatsappUrl()} target="_blank" rel="noopener" aria-label={`Chat with Longform Edits on WhatsApp (${site.whatsapp.display})`}>
+  <WhatsAppIcon size="1.6rem" />
+  <span class="waf__label">Chat on WhatsApp</span>
+</a>
+<style>
+  .waf {
+    position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+    display: inline-flex; align-items: center; gap: 0.6rem; height: 3.5rem; padding: 0 0.95rem;
+    border-radius: var(--r-pill); background: #25d366; color: #052e16; font-weight: 700; font-size: 0.9rem;
+    box-shadow: 0 12px 40px -8px rgb(37 211 102 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12) inset;
+    transition: transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+  }
+  .waf:hover { transform: translateY(-2px); box-shadow: 0 16px 50px -8px rgb(37 211 102 / 0.8); }
+  .waf__label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 500ms var(--ease); }
+  .waf:hover .waf__label, .waf:focus-visible .waf__label { max-width: 12rem; }
+  @media (min-width: 1100px) { .waf__label { max-width: 12rem; } .waf { padding: 0 1.2rem 0 1rem; } }
+</style>

@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ContactForm from '../../components/ContactForm.astro';
-import { site } from '../../config/site';
+import { site, whatsappUrl } from '../../config/site';
+import WhatsAppIcon from '../../components/WhatsAppIcon.astro';
 import { facts, formatPrice, lowestPrice } from '../../config/pricing';
 import { breadcrumbSchema } from '../../lib/schema';
 
@@ -37,8 +38,13 @@ const next = [
         </div>
 
         <div class="ct__direct" data-reveal style="--d:240ms">
-          <h2 class="mono ct__label">Prefer email?</h2>
-          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          <h2 class="mono ct__label">Rather just talk?</h2>
+          <a class="ct__wa" href={whatsappUrl()} target="_blank" rel="noopener">
+            <span class="ct__wa-icon"><WhatsAppIcon size="1.5rem" /></span>
+            <span><strong>Chat on WhatsApp</strong><span class="ct__wa-num">{site.whatsapp.display}</span></span>
+            <span class="ct__wa-go" aria-hidden="true">↗</span>
+          </a>
+          <p class="ct__mail">Or email <a class="link" href={`mailto:${site.email}`}>{site.email}</a></p>
         </div>
 
         <ul class="ct__facts mono" role="list" data-reveal style="--d:280ms">
@@ -68,6 +74,13 @@ const next = [
   .ct__next .mono { color: var(--green); padding-top: 0.2rem; }
   .ct__next strong { color: var(--ink); }
   .ct__next p { font-size: var(--fs-sm); color: var(--muted); }
+  .ct__wa { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.1rem; border-radius: var(--r-3); background: rgb(37 211 102 / 0.08); border: 1px solid rgb(37 211 102 / 0.35); color: var(--ink); transition: background var(--t-med), transform var(--t-med) var(--ease); }
+  .ct__wa:hover { background: rgb(37 211 102 / 0.15); transform: translateY(-2px); }
+  .ct__wa-icon { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #052e16; flex: none; }
+  .ct__wa strong { display: block; font-weight: 700; }
+  .ct__wa-num { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-2); }
+  .ct__wa-go { margin-left: auto; color: #25d366; font-size: 1.2rem; }
+  .ct__mail { margin-top: 0.75rem; font-size: 0.9rem; }
   .ct__facts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .ct__facts li { padding: 0.35rem 0.6rem; border: 1px solid var(--line-strong); border-radius: var(--r-1); color: var(--ink-2); }
   .ct__form { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-2); padding: clamp(1.25rem, 0.8rem + 2vw, 3rem); }

@@ -43,6 +43,8 @@ const organization = {
   url: `${site.url}/`,
   logo: `${site.url}/brand/logo-mark.png`,
   email: site.email,
+  telephone: site.whatsapp.display.replace(/\s/g, ''),
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: site.whatsapp.display.replace(/\s/g, ''), email: site.email, availableLanguage: ['English', 'Hindi'] },
   description: site.description,
   sameAs: Object.values(site.social).filter(Boolean),
 };

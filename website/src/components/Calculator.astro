@@ -48,7 +48,7 @@ const planData = plans.map((p) => ({ id: p.id, name: p.name, price: p.price, vid
           <p class="mono">Estimated difference every month</p>
           <p class="calc__big" data-r="save">$1,951</p>
         </div>
-        <a href={cta.primary.href} class="btn btn--block" data-calc-cta>Get those hours back — {cta.primary.label} <span aria-hidden="true">↗</span></a>
+        <a href={cta.primary.href} class="btn btn--block" data-calc-cta>Get those hours back — {cta.primary.label} <span class="btn__arrow" aria-hidden="true">→</span></a>
         <p class="calc__fine">An estimate only: your time value minus the cheapest published package that covers your volume. It isn't a quote or a promise of results.</p>
       </div>
     </div>
@@ -106,7 +106,7 @@ const planData = plans.map((p) => ({ id: p.id, name: p.name, price: p.price, vid
   .calc__out { padding: clamp(1.5rem, 1rem + 2vw, 2.75rem); display: grid; gap: var(--s-5); align-content: start; background: linear-gradient(160deg, rgb(47 209 128 / 0.1), transparent 60%), var(--bg-soft); border-top: 1px solid var(--line); }
   @media (min-width: 960px) { .calc__out { border-top: 0; border-left: 1px solid var(--line); } }
   .calc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
-  .calc__grid .mono, .calc__save .mono { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.5625rem; }
+  .calc__grid .mono, .calc__save .mono { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.6875rem; }
   .calc__num { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem); letter-spacing: -0.04em; color: var(--ink); line-height: 1.1; }
   .calc__num--warn { color: #ff8a73; }
   .calc__num--brand { color: var(--brand); }

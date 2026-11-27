@@ -13,12 +13,13 @@ const panels = [
 ];
 const wave = Array.from({ length: 28 }, (_, i) => Math.min(1, 0.2 + Math.abs(Math.sin(i * 0.8) * 0.6 + Math.sin(i * 0.3) * 0.3)));
 ---
-<section class="pin" data-pin aria-label="What happens to your footage">
+<section class="pin" data-pin aria-labelledby="pin-title">
+  <h2 id="pin-title" class="sr-only">What happens to your footage: cut, story, sound, ship</h2>
   <div class="pin__stage glow">
     <div class="container pin__inner">
       {panels.map((p, i) => (
         <div class:list={['pin__panel', { 'is-on': i === 0 }]} data-panel>
-          <h2 class="pin__word">{p.word}<span class="pin__dot">.</span></h2>
+          <p class="pin__word" aria-hidden="true">{p.word}<span class="pin__dot">.</span></p>
           <div class="pin__side">
             <div class={`pin__vis pin__vis--${p.vis}`} aria-hidden="true">
               {p.vis === 'cut' && [18, 9, 26, 7, 14, 11, 20].map((w, k) => <i style={`flex:${w}`} class={k % 2 ? 'gap' : ''}></i>)}
@@ -38,7 +39,7 @@ const wave = Array.from({ length: 28 }, (_, i) => Math.min(1, 0.2 + Math.abs(Mat
 </section>
 <script>
   const pin = document.querySelector<HTMLElement>('[data-pin]');
-  const mq = window.matchMedia('(min-width: 760px) and (prefers-reduced-motion: no-preference)');
+  const mq = window.matchMedia('(min-width: 760px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
   if (pin) {
     const panels = pin.querySelectorAll<HTMLElement>('[data-panel]');
     const segs = pin.querySelectorAll<HTMLElement>('[data-seg]');
@@ -69,7 +70,7 @@ const wave = Array.from({ length: 28 }, (_, i) => Math.min(1, 0.2 + Math.abs(Mat
   .pin__stage { padding-block: var(--section); --gy: 50%; --gx: 45%; }
   .pin__inner { display: grid; gap: var(--s-8); }
   .pin__panel { display: grid; gap: var(--s-5); align-items: center; }
-  .pin__word { font-size: clamp(4.5rem, 2rem + 13vw, 15rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.85; text-transform: uppercase; }
+  .pin__word { font-family: var(--font-display); color: var(--ink); font-size: clamp(4.5rem, 2rem + 13vw, 15rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.85; text-transform: uppercase; }
   .pin__dot { color: var(--brand); text-shadow: 0 0 30px var(--brand); }
   .pin__side { display: grid; gap: var(--s-4); max-width: 22rem; }
   .pin__note { color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.8; }
@@ -89,7 +90,7 @@ const wave = Array.from({ length: 28 }, (_, i) => Math.min(1, 0.2 + Math.abs(Mat
   .pin__vis--ship .ok { font: 600 0.6875rem var(--font-mono); color: var(--brand); text-transform: uppercase; letter-spacing: 0.1em; font-style: normal; }
 
   /* Pinned mode (desktop with motion) */
-  .pin.is-pinned { height: 420vh; }
+  .pin.is-pinned { height: 320vh; }
   .pin.is-pinned .pin__stage { position: sticky; top: 0; height: 100vh; padding: 0; display: grid; align-items: center; overflow: hidden; }
   .pin.is-pinned .pin__inner { grid-template-areas: 'stack' 'bar'; gap: var(--s-6); }
   .pin.is-pinned .pin__panel { grid-area: stack; grid-template-columns: auto minmax(0, 22rem); gap: var(--s-8); justify-content: start; opacity: 0; transform: translateY(30px); transition: opacity 600ms var(--ease), transform 700ms var(--ease); pointer-events: none; }

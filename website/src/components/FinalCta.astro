@@ -1,5 +1,6 @@
 ---
-import { cta, site } from '../config/site';
+import { cta, site, whatsappUrl } from '../config/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
 import { facts } from '../config/pricing';
 
 export interface Props { title?: string; accent?: string; body?: string }
@@ -9,7 +10,7 @@ const {
   body = 'Send us the footage and a short brief. We’ll turn it into a video you’re proud to publish.',
 } = Astro.props;
 const floats = [
-  { t: `Draft in ${facts.firstDraft.replace(' hours', 'h')}`, c: 'f1' },
+  { t: `First draft ${facts.firstDraft.replace(' hours', 'h')}`, c: 'f1' },
   { t: 'Unlimited revisions', c: 'f2' },
   { t: 'Thumbnail included', c: 'f3' },
   { t: `${facts.finalLength}`, c: 'f4' },
@@ -22,10 +23,10 @@ const floats = [
     <h2 id="fcta-title" class="fcta__title" data-reveal style="--d:80ms">{title} <em class="serif">{accent}</em></h2>
     <p class="lede" data-reveal style="--d:140ms">{body}</p>
     <div class="fcta__actions" data-reveal style="--d:200ms">
-      <a href={cta.primary.href} class="btn btn--lg fcta__btn">{cta.primary.label} <span aria-hidden="true">↗</span></a>
-      <a href="/pricing/" class="btn btn--ghost btn--lg">See pricing</a>
+      <a href={cta.primary.href} class="btn btn--lg fcta__btn">{cta.primary.label} <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a href={whatsappUrl()} class="btn btn--ghost btn--lg" target="_blank" rel="noopener"><WhatsAppIcon /> WhatsApp us</a>
     </div>
-    <p class="mono fcta__direct" data-reveal style="--d:240ms">Or email us directly · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p class="mono fcta__direct" data-reveal style="--d:240ms">Talk to us directly · <a href={whatsappUrl()} target="_blank" rel="noopener">WhatsApp {site.whatsapp.display}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
   </div>
 </section>
 <style>
@@ -45,7 +46,7 @@ const floats = [
   .fcta__floats { position: absolute; inset: 0; pointer-events: none; }
   .fcta__card {
     position: absolute; width: 8.5rem; aspect-ratio: 3/4; border-radius: var(--r-3); display: grid; place-items: center; text-align: center; padding: 0.75rem;
-    font-family: var(--font-display); font-weight: 800; font-size: 0.8125rem; line-height: 1.15; text-transform: uppercase; color: #fff;
+    font-family: var(--font-display); font-weight: 800; font-size: 0.75rem; line-height: 1.2; text-wrap: balance; text-transform: uppercase; color: #fff;
     background: linear-gradient(160deg, #17734a, #062616); border: 1px solid rgb(47 209 128 / 0.35);
     box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 0 40px -10px rgb(47 209 128 / 0.5);
     animation: float 7s var(--ease-in-out) infinite;

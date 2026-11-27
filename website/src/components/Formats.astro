@@ -3,7 +3,7 @@ import { formats } from '../data/services';
 export interface Props { /** Two-column, smaller type — used on the homepage. */ compact?: boolean }
 const { compact = false } = Astro.props;
 ---
-<section class="section sunken formats" aria-labelledby="formats-title">
+<section class="section sunken formats" id="formats" aria-labelledby="formats-title">
   <div class="container">
     <div class="section-head section-head--split">
       <div>
