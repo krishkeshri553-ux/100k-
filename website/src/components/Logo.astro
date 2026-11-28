@@ -1,31 +1,27 @@
 ---
 /**
- * Wordmark. The icon is an in-point / out-point bracket pair around a clip —
- * the marks an editor sets to define a cut. Replace with supplied logo assets
- * by swapping this markup (keep the aria-label).
+ * Official Longform Edits logo (brand-assets/LongformEdits_Logo_Vector.svg),
+ * inlined so it renders crisply with no extra request.
+ *   variant="full" — mark + divider + "LongformEdits" wordmark (header, footer)
+ *   variant="mark" — the L + three bars only (small spaces)
  */
-export interface Props { class?: string }
-const { class: cls = '' } = Astro.props;
+import full from '../../public/brand/logo.svg?raw';
+import mark from '../../public/brand/mark.svg?raw';
+
+export interface Props { variant?: 'full' | 'mark'; class?: string }
+const { variant = 'full', class: cls = '' } = Astro.props;
+const svg = (variant === 'mark' ? mark : full)
+  .replace(/<\?xml[^>]*>\s*/, '')
+  .replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
+  .replace(/ role="img"/, '')
+  .replace(/ aria-label="[^"]*"/, '');
 ---
-<span class={`logo ${cls}`} aria-label="Longform Edits">
-  <span class="logo__tile" aria-hidden="true">
-    <svg viewBox="0 0 28 28" focusable="false">
-      <path d="M5 5h6v2.6H7.6v12.8H11V23H5z" fill="currentColor" />
-      <path d="M23 5h-6v2.6h3.4v12.8H17V23h6z" fill="currentColor" />
-      <rect x="12.2" y="10" width="3.6" height="8" rx="0.6" fill="#021209" />
-    </svg>
-  </span>
-  <span class="logo__word" aria-hidden="true">Longform<span class="logo__soft">Edits</span></span>
-</span>
+<span class:list={['logo', `logo--${variant}`, cls]} role="img" aria-label="Longform Edits" set:html={svg} />
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.55rem; line-height: 1; color: var(--ink); }
-  .logo__tile {
-    width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; display: grid; place-items: center; flex: none;
-    background: linear-gradient(160deg, #5fe3a0, #149a5a); color: #021209;
-    box-shadow: 0 0 18px -2px rgb(47 209 128 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
-  }
-  .logo__tile svg { width: 1.2rem; height: 1.2rem; }
-  .logo__word { font-family: var(--font-display); font-weight: 800; font-size: 1.0625rem; letter-spacing: -0.04em; }
-  .logo__soft { color: var(--brand); margin-left: 0.12em; }
+  .logo { display: inline-flex; align-items: center; line-height: 0; }
+  .logo :global(svg) { display: block; height: 100%; width: auto; }
+  .logo--full { height: 1.45rem; }
+  .logo--mark { height: 1.6rem; }
+  @media (max-width: 420px) { .logo--full { height: 1.2rem; } }
 </style>

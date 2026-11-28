@@ -45,7 +45,7 @@ Until a project has `placeholder: false`, the homepage and `/work/` show a singl
 
 **Showreel:** put a muted MP4 (under ~6 MB, ideally also WebM) in `public/media/showreel/` and set `showreel.src` (and `placeholder: false`) in `src/data/portfolio.ts`. It plays in the hero monitor only while on screen and never with reduced motion.
 
-**Logo:** replace the markup in `src/components/Logo.astro` and `public/favicon.svg`, then run `npm run og` to regenerate the social preview and PNG icons.
+**Logo:** the official files live in `brand-assets/` (vector SVG + PDF). The site uses `public/brand/logo.svg` (full wordmark), `public/brand/mark.svg` (L mark only) and `public/brand/app-icon.svg` / `public/favicon.svg` (app icon). If the logo changes, replace those SVGs, then run `npm run og` to regenerate the social preview and PNG icons.
 
 ## Blog
 
