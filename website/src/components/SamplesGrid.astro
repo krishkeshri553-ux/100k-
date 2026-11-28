@@ -1,0 +1,38 @@
+---
+/** /work/: every sample in a 9:16 grid, filterable by type. */
+import SampleCard from './SampleCard.astro';
+import { samples, categories } from '../data/portfolio';
+const counts = Object.fromEntries(categories.map((c) => [c, samples.filter((s) => s.category === c).length]));
+---
+<div class="sg__filters" role="toolbar" aria-label="Filter samples by type" data-sg-filters>
+  <button type="button" aria-pressed="true" data-filter="all">All <span>{samples.length}</span></button>
+  {categories.map((c) => <button type="button" aria-pressed="false" data-filter={c}>{c} <span>{counts[c]}</span></button>)}
+</div>
+<ul class="sg" role="list" data-sg>
+  {samples.map((s, i) => <li data-category={s.category}><SampleCard sample={s} index={i} eager={i < 4} /></li>)}
+</ul>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sg-filters]');
+  if (bar) {
+    const btns = bar.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const items = document.querySelectorAll<HTMLElement>('[data-sg] > li');
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      items.forEach((it) => { it.hidden = f !== 'all' && it.dataset.category !== f; });
+    }));
+  }
+</script>
+<style>
+  .sg__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--s-7); }
+  .sg__filters button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: 0.9rem; font-weight: 600; color: var(--ink-2); transition: all var(--t-fast); }
+  .sg__filters button span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+  .sg__filters button:hover { color: var(--ink); border-color: rgb(255 255 255 / 0.3); }
+  .sg__filters button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .sg__filters button[aria-pressed='true'] span { color: var(--on-brand); }
+  .sg > li { min-width: 0; }
+  .sg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); }
+  @media (min-width: 760px) { .sg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .sg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-7) var(--s-5); } }
+  @media (max-width: 480px) { .sg :global(.sc__desc) { display: none; } }
+</style>

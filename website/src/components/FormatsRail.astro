@@ -55,7 +55,7 @@ const thumbs = ['3 MISTAKES', 'LESSON 04', 'THE NUMBERS', 'EP. 112', 'THE STORY'
   }
 </script>
 <style>
-  .rail__scroller { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.5rem 0 1.5rem; cursor: grab; }
+  .rail__scroller { scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.5rem 0 1.5rem; cursor: grab; }
   .rail__scroller::-webkit-scrollbar { display: none; }
   .rail__scroller.is-drag { cursor: grabbing; scroll-snap-type: none; }
   .rail__track { display: flex; gap: 1rem; padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); width: max-content; }

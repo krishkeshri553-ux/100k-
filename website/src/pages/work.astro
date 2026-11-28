@@ -1,31 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import PortfolioGrid from '../components/PortfolioGrid.astro';
-import PortfolioPending from '../components/PortfolioPending.astro';
+import SamplesGrid from '../components/SamplesGrid.astro';
 import FinalCta from '../components/FinalCta.astro';
-import { hasRealWork } from '../data/portfolio';
+import { samples } from '../data/portfolio';
 import { breadcrumbSchema } from '../lib/schema';
 
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Work', path: '/work/' }];
 ---
 <Base
-  title="Our Work — Long-Form Video Editing Portfolio"
-  description="Long-form video edits by Longform Edits across talking-head, podcast, documentary, educational, business and faceless YouTube formats."
+  title="Our Work — Long-Form Video Editing Samples"
+  description={`${samples.length} edit samples from Longform Edits: before-and-after cuts, annotated timeline breakdowns and podcast edits. Watch how raw footage becomes a finished long-form video.`}
   path="/work/"
   schema={[breadcrumbSchema(crumbs)]}
 >
   <PageHero
     crumbs={crumbs}
     eyebrow="Work"
-    title="Judge us by the cut."
-    lede={hasRealWork
-      ? 'Long-form edits across the formats we work in. Every project here was edited by our team.'
-      : 'Where our long-form edits live: talking-head, podcast, documentary, educational, business and faceless videos.'}
+    title="Judge us by"
+    accent="the cut."
+    lede="Before-and-after comparisons and the timelines behind our edits. Each sample shows a 16:9 long-form video, presented in a vertical frame so you can watch it in seconds."
   />
   <section class="section">
     <div class="container">
-      {hasRealWork ? <PortfolioGrid /> : <PortfolioPending />}
+      <SamplesGrid />
     </div>
   </section>
   <FinalCta title="Want to see it on" accent="your footage?" body="The quickest way to judge an editor is a real video. Start with a Single Video and see exactly what we do with your recording." />

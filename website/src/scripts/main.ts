@@ -54,15 +54,6 @@ const loadVideo = (v: HTMLVideoElement) => {
   v.dataset.loaded = '1';
 };
 
-// Hover previews on portfolio items (pointer devices only).
-const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-document.querySelectorAll<HTMLElement>('[data-preview]').forEach((card) => {
-  const v = card.querySelector<HTMLVideoElement>('video');
-  if (!v || !canHover || reduceMotion.matches) return;
-  card.addEventListener('pointerenter', () => { loadVideo(v); v.play().catch(() => {}); card.classList.add('is-playing'); });
-  card.addEventListener('pointerleave', () => { v.pause(); card.classList.remove('is-playing'); });
-});
-
 // Ambient videos (hero reel): only play while visible, never with reduced motion.
 const ambient = document.querySelectorAll<HTMLVideoElement>('video[data-ambient]');
 if (ambient.length && 'IntersectionObserver' in window && !reduceMotion.matches) {
@@ -72,19 +63,6 @@ if (ambient.length && 'IntersectionObserver' in window && !reduceMotion.matches)
   }), { threshold: 0.25 });
   ambient.forEach((v) => vio.observe(v));
 }
-
-/* ---------- Click-to-play embeds (YouTube/Vimeo load only on click) ---------- */
-document.querySelectorAll<HTMLButtonElement>('[data-embed]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.src = `${btn.dataset.embed}${btn.dataset.embed!.includes('?') ? '&' : '?'}autoplay=1`;
-    iframe.title = btn.dataset.title || 'Video';
-    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    iframe.allowFullscreen = true;
-    iframe.className = 'embed-frame';
-    btn.replaceWith(iframe);
-  });
-});
 
 /* ---------- Hero timecode ---------- */
 const tc = document.querySelector<HTMLElement>('[data-timecode]');

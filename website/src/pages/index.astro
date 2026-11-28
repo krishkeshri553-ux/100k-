@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Ticker from '../components/Ticker.astro';
 import Showreel from '../components/Showreel.astro';
+import SamplesRail from '../components/SamplesRail.astro';
 import Problem from '../components/Problem.astro';
 import Compare from '../components/Compare.astro';
 import PinnedWords from '../components/PinnedWords.astro';
@@ -10,8 +11,7 @@ import FormatsRail from '../components/FormatsRail.astro';
 import ProcessWheel from '../components/ProcessWheel.astro';
 import Calculator from '../components/Calculator.astro';
 import Pricing from '../components/Pricing.astro';
-import WorkShowcase from '../components/WorkShowcase.astro';
-import { hasRealWork } from '../data/portfolio';
+import { hasRealWork, showreel } from '../data/portfolio';
 import Fit from '../components/Fit.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
@@ -26,8 +26,8 @@ import { formatPrice, lowestPrice, facts } from '../config/pricing';
 >
   <Hero />
   <Ticker />
-  <Showreel />
-  {hasRealWork && <WorkShowcase />}
+  {hasRealWork && <SamplesRail />}
+  {showreel.src && <Showreel />}
   <Problem />
   <Compare />
   <PinnedWords />

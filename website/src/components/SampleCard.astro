@@ -1,0 +1,39 @@
+---
+/** A 9:16 sample card. Pressing it opens the shared video modal (VideoModal.astro). */
+import { posterOf, playerUrl, fmtDuration, type Sample } from '../data/portfolio';
+export interface Props { sample: Sample; index: number; eager?: boolean }
+const { sample: s, index, eager = false } = Astro.props;
+---
+<article class="sc" data-category={s.category}>
+  <button type="button" class="sc__frame" data-play={playerUrl(s)} data-title={s.title} aria-label={`Play sample: ${s.title} (${fmtDuration(s.duration)})`}>
+    <img src={posterOf(s)} alt="" width="540" height="960" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <span class="sc__shade" aria-hidden="true"></span>
+    <span class="sc__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="sc__dur mono" aria-hidden="true">{fmtDuration(s.duration)}</span>
+    <span class="sc__num mono" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+  </button>
+  <div class="sc__meta">
+    <span class="tag tag--brand">{s.category}</span>
+    <h3 class="sc__title">{s.title}</h3>
+    <p class="sc__desc">{s.description}</p>
+    {s.client && <p class="mono sc__client">Client · {s.client}</p>}
+  </div>
+</article>
+<style>
+  .sc { display: grid; gap: 0.9rem; align-content: start; min-width: 0; }
+  .sc .tag { white-space: normal; max-width: 100%; }
+  .sc__frame { position: relative; display: block; width: 100%; aspect-ratio: 9/16; border-radius: var(--r-3); overflow: hidden; background: var(--surface); border: 1px solid var(--line); cursor: pointer; isolation: isolate; transition: border-color var(--t-med), transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease); }
+  .sc__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  .sc__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.65)); }
+  .sc__play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: rgb(3 8 6 / 0.7); color: #fff; border: 1px solid rgb(255 255 255 / 0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background var(--t-med), color var(--t-med), transform var(--t-med) var(--ease); }
+  .sc__play svg { width: 1.3rem; margin-left: 3px; }
+  .sc__dur { position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.2rem 0.45rem; border-radius: 4px; background: rgb(0 0 0 / 0.7); color: #fff; }
+  .sc__num { position: absolute; left: 0.7rem; bottom: 0.6rem; color: rgb(255 255 255 / 0.8); }
+  .sc__frame:hover, .sc__frame:focus-visible { border-color: rgb(32 213 139 / 0.5); transform: translateY(-4px); box-shadow: 0 24px 60px -24px rgb(32 213 139 / 0.55); }
+  .sc__frame:hover img { transform: scale(1.04); }
+  .sc__frame:hover .sc__play, .sc__frame:focus-visible .sc__play { background: var(--brand); color: var(--on-brand); transform: scale(1.08); border-color: var(--brand); }
+  .sc__meta { display: grid; gap: 0.4rem; justify-items: start; }
+  .sc__title { font-size: 1rem; line-height: 1.3; letter-spacing: -0.015em; }
+  .sc__desc { font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
+  .sc__client { color: var(--muted); }
+</style>
