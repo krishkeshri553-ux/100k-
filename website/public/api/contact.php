@@ -13,6 +13,7 @@
  * Private config (never committed, never inside public_html):
  *   /home/<user>/domains/longformedits.com/lfe-config.php  returning an array:
  *   [
+ *     'smtp_pass'      => '<password of hello@longformedits.com>',  // enables SMTP (inbox delivery)
  *     'to_email'       => 'hello@longformedits.com',
  *     'from_email'     => 'hello@longformedits.com',
  *     'wa_token'       => '<WhatsApp Cloud API permanent token>',
@@ -37,6 +38,8 @@ $config = [
   'to_email' => 'hello@longformedits.com',
   'from_email' => 'hello@longformedits.com',
   'from_name' => 'Longform Edits',
+  // SMTP through the business mailbox: authenticated + DKIM-signed, so mail lands in the inbox.
+  'smtp_host' => 'smtp.hostinger.com', 'smtp_port' => 465, 'smtp_user' => 'hello@longformedits.com', 'smtp_pass' => '', 'smtp_secure' => 'ssl',
   'wa_token' => '', 'wa_phone_id' => '', 'wa_notify_to' => '917782968105',
   'wa_template' => '', 'wa_template_lang' => 'en',
 ];
@@ -126,6 +129,30 @@ function rows(array $d, array $PACKAGES): array {
   ];
 }
 
+/** Minimal SMTP client (implicit TLS on 465, or plain for local tests). Returns true on 250 after DATA. */
+function smtp_send(array $c, string $to, string $rawHeaders, string $body): bool {
+  $remote = ($c['smtp_secure'] === 'ssl' ? 'ssl://' : 'tcp://') . $c['smtp_host'] . ':' . (int)$c['smtp_port'];
+  $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
+  $fp = @stream_socket_client($remote, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
+  if (!$fp) return false;
+  stream_set_timeout($fp, 10);
+  $read = function () use ($fp): string { $out = ''; while (($line = fgets($fp, 515)) !== false) { $out .= $line; if (isset($line[3]) && $line[3] === ' ') break; } return $out; };
+  $cmd = function (string $line, string $expect) use ($fp, $read): bool { fwrite($fp, $line . "\r\n"); return str_starts_with($read(), $expect); };
+  $ok = str_starts_with($read(), '220')
+    && $cmd('EHLO longformedits.com', '250')
+    && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($c['smtp_user']), '334') && $cmd(base64_encode($c['smtp_pass']), '235')
+    && $cmd('MAIL FROM:<' . $c['from_email'] . '>', '250')
+    && $cmd('RCPT TO:<' . $to . '>', '250')
+    && $cmd('DATA', '354');
+  if ($ok) {
+    $data = preg_replace('/^\./m', '..', $rawHeaders . "\r\n\r\n" . $body);   // dot-stuffing
+    $ok = $cmd($data . "\r\n.", '250');
+  }
+  @fwrite($fp, "QUIT\r\n");
+  fclose($fp);
+  return $ok;
+}
+
 function send_mail(string $to, string $subject, string $html, string $text, array $config, ?string $replyTo = null): bool {
   $boundary = 'lfe_' . bin2hex(random_bytes(8));
   $from = sprintf('%s <%s>', $config['from_name'], $config['from_email']);
@@ -138,6 +165,11 @@ function send_mail(string $to, string $subject, string $html, string $text, arra
   $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n$text\r\n"
         . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n$html\r\n--$boundary--";
   $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+  if ($config['smtp_pass'] !== '') {
+    $full = array_merge(['To: ' . $to, 'Subject: ' . $encodedSubject, 'Date: ' . date('r'), 'Message-ID: <' . bin2hex(random_bytes(12)) . '@longformedits.com>'], $headers);
+    if (smtp_send($config, $to, implode("\r\n", $full), $body)) return true;
+  }
+  // Fallback: the hosting server's mail(). Works, but may be filtered as spam until SMTP is configured.
   return mail($to, $encodedSubject, $body, implode("\r\n", $headers), '-f' . $config['from_email']);
 }
 
