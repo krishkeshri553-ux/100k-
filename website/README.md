@@ -61,25 +61,39 @@ Prices in articles use tokens — `{{price:single}}`, `{{price:monthly-4}}`, `{{
 
 Planned topics not yet written are listed in `backlog` in `src/config/blog.ts`.
 
-## Contact form — what remains to connect
+## Contact form (live)
 
-The form validates in the browser and on the server, includes a honeypot and a minimum-fill-time check, and works without JavaScript. **It does not deliver anywhere until you set environment variables** (see `.env.example`):
+The form posts to `public/api/contact.php`, which runs on the Hostinger PHP hosting. It validates every field, blocks spam (honeypot, minimum fill time, 5 submissions per IP per hour), emails the enquiry to `hello@longformedits.com` (Reply-To = the visitor) and sends the visitor a confirmation. After sending, the visitor also gets a "Send details on WhatsApp" button to +91 77829 68105.
 
-- **Email (Resend):** `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (verify `longformedits.com` in Resend first), and/or
-- **Webhook:** `CONTACT_WEBHOOK_URL` (Zapier, Make, Slack, a CRM…).
+**Private config — makes enquiries land in the inbox, not Junk.** In hPanel → File Manager, create `lfe-config.php` in `domains/longformedits.com/` (one level *above* `public_html`, so redeploys never touch it):
 
-Until then the endpoint returns `503` and the page tells the visitor plainly that nothing was sent, offering a pre-filled email to `site.email` instead. It never shows "sent" unless delivery succeeded.
+```php
+<?php return [
+  'smtp_pass' => 'PASSWORD-OF-hello@longformedits.com',
+  // Optional, once the WhatsApp Cloud API is approved:
+  // 'wa_token' => '...', 'wa_phone_id' => '...', 'wa_template' => 'new_lead', 'wa_template_lang' => 'en',
+];
+```
 
-`npm run dev` has no `/api` route, so locally the form always shows that failure state. Use `vercel dev` to run the function locally.
+With `smtp_pass` set, mail goes through `smtp.hostinger.com` as the mailbox (authenticated, DKIM-signed). Without it, PHP `mail()` is used; that works but is filtered to Junk, because the web server isn't in the domain's SPF record.
 
-## Deploying to longformedits.com (Vercel)
+**WhatsApp lead notifications** need the official WhatsApp Cloud API: a completed and verified Meta Business profile, a Meta app with WhatsApp, a sending phone number registered to it (not the number that receives the alerts), and an approved message template whose body takes 5 variables (name, phone, email, package, channel). Put the token, phone number ID and template name in `lfe-config.php`; the handler starts sending immediately.
 
-1. In Vercel, **Add New → Project**, import this repository and set **Root Directory** to `website`. Framework preset: Astro (picked up from `vercel.json`).
-2. Add the contact form environment variables (above) for Production.
-3. Deploy, then **Settings → Domains → add `longformedits.com`** and `www.longformedits.com`. Vercel shows the DNS records to create at your registrar (typically an `A` record for the apex and a `CNAME` for `www`). `vercel.json` redirects `www` to the apex.
-4. After DNS resolves, submit `https://longformedits.com/sitemap.xml` in Google Search Console.
+Local test of the handler (needs the PHP CLI): `bash scripts/test-contact-php.sh`.
 
-Any static host works for the site itself (Netlify, Cloudflare Pages); only `api/contact.js` is Vercel-specific and would need porting.
+## Deploying to longformedits.com (Hostinger)
+
+The site is live on the Hostinger hosting plan (account `u298818782`, website `longformedits.com`, document root `domains/longformedits.com/public_html`). DNS, SSL and email are all on Hostinger. `public/.htaccess` forces HTTPS and the bare domain, serves `404.html`, and sets caching and security headers.
+
+To publish changes:
+
+```bash
+cd website && npm run build && (cd dist && zip -qr ../site.zip .)
+```
+
+Then in hPanel → Websites → longformedits.com → File Manager, upload `site.zip` to `public_html` and extract it (overwrite), or use the Hostinger API's *Deploy static site archive*. A redeploy replaces `public_html` only; `lfe-config.php` (outside it) is kept.
+
+Add `https://longformedits.com/sitemap.xml` in Google Search Console.
 
 ## Quality checks
 
@@ -88,7 +102,7 @@ npm run typecheck                        # astro check (TypeScript + templates)
 npm run build && npm run check:site      # static SEO/link/price checks over dist/
 npm run preview &                        # then, with Playwright available:
 node scripts/qa-browser.mjs              # 14 pages × 6 viewports, menu, reduced motion, form
-node scripts/test-api.mjs                # contact handler: validation, spam, delivery paths
+bash scripts/test-contact-php.sh         # contact handler: validation, spam, rate limit, delivery
 node scripts/perf.mjs                    # FCP / LCP / CLS / page weight on a throttled connection
 ```
 
@@ -96,12 +110,10 @@ Last measured (throttled ~1.6 Mbps, 4× CPU on mobile): about 120–130 KB and 6
 
 ## Before launch
 
-- [ ] Confirm `hello@longformedits.com` exists (or change `site.email`)
 - [ ] Set `legalName` and any social links in `src/config/site.ts`
-- [ ] Connect contact form delivery (env vars) and send a real test enquiry
+- [ ] Create `lfe-config.php` with the mailbox password (see Contact form) so enquiries land in the inbox
 - [ ] Replace portfolio placeholders and the showreel with real work
 - [ ] Review the FAQ answer marked `confirm: true` (raw footage limits on monthly plans)
-- [ ] Review and publish (or hide) the draft articles
 - [ ] Have `/privacy/` reviewed for the regions you serve, and update it if you add analytics or other tools
 - [ ] Test in Safari (iOS and macOS) and Firefox
 - [ ] Choose an analytics tool if you want to measure enquiries (none is installed; update the privacy page if you add one)
