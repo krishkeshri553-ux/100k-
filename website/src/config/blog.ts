@@ -37,9 +37,6 @@ export type AuthorSlug = keyof typeof authors;
 export const backlog = [
   'Why Professional Editing Matters for YouTube Creators',
   'How to Build a Consistent YouTube Content Workflow',
-  'How to Edit Talking-Head Videos',
-  'B-Roll Editing: How to Make Videos More Engaging',
-  'How to Choose a Long-Form Video Editing Agency',
   'How to Reduce Editing Time as a Creator',
   'The Complete Guide to Outsourcing YouTube Video Editing',
 ];

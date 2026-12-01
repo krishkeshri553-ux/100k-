@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
-import { getPosts, relatedPosts, readingTime, formatDate, type Post } from '../../lib/blog';
+import { getPosts, relatedPosts, readingTime, formatDate, coverOf, ogOf, type Post } from '../../lib/blog';
 import { authors, categoryBySlug } from '../../config/blog';
 import { site, cta } from '../../config/site';
 import { plans, formatPrice, facts } from '../../config/pricing';
@@ -22,6 +22,10 @@ const author = authors[d.author as keyof typeof authors];
 const path = `/blog/${post.id}/`;
 const url = new URL(path, site.url).href;
 const related = relatedPosts(post, posts);
+// Neighbours in publish order (posts are newest first).
+const idx = posts.findIndex((p) => p.id === post.id);
+const newer = idx > 0 ? posts[idx - 1] : undefined;
+const older = idx < posts.length - 1 ? posts[idx + 1] : undefined;
 const toc = headings.filter((h) => h.depth === 2);
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -41,7 +45,7 @@ const articleSchema = {
   dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
   author: { '@type': 'Organization', name: author.name, url: new URL(author.url, site.url).href },
   publisher: { '@id': `${site.url}/#organization` },
-  image: new URL(site.ogImage, site.url).href,
+  image: new URL(ogOf(post.id), site.url).href,
   articleSection: cat.name,
   wordCount: post.body?.split(/\s+/).length,
   inLanguage: site.lang,
@@ -54,6 +58,8 @@ const shareUrl = encodeURIComponent(url);
   description={d.description}
   path={path}
   type="article"
+  image={ogOf(post.id)}
+  imageAlt={d.title}
   noindex={d.draft}
   publishedTime={d.publishDate.toISOString()}
   modifiedTime={(d.updatedDate ?? d.publishDate).toISOString()}
@@ -75,8 +81,10 @@ const shareUrl = encodeURIComponent(url);
           {d.updatedDate && <><span>·</span><span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></span></>}
           <span>·</span><span>{readingTime(post.body)} min read</span>
         </p>
+        <figure class="art__cover"><img src={coverOf(post.id)} alt="" width="1200" height="675" fetchpriority="high" decoding="async" /></figure>
       </div>
     </header>
+    <div class="art__progress" aria-hidden="true"><span data-read-progress></span></div>
 
     <div class="container art__grid">
       <aside class="art__aside">
@@ -125,6 +133,13 @@ const shareUrl = encodeURIComponent(url);
     </div>
   </article>
 
+  {(newer || older) && (
+    <nav class="container art__pager" aria-label="More articles">
+      {older ? <a href={`/blog/${older.id}/`} class="art__pg"><span class="mono">← Previous article</span><strong>{older.data.title}</strong></a> : <span></span>}
+      {newer ? <a href={`/blog/${newer.id}/`} class="art__pg art__pg--next"><span class="mono">Next article →</span><strong>{newer.data.title}</strong></a> : <span></span>}
+    </nav>
+  )}
+
   {related.length > 0 && (
     <section class="section section--tight" aria-labelledby="related-title">
       <div class="container">
@@ -170,6 +185,28 @@ const shareUrl = encodeURIComponent(url);
   .art__author { display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--s-4); margin-top: var(--s-7); padding: var(--s-6) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
   .art__author strong { color: var(--ink); }
   .art__avatar { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--green); color: var(--white); display: grid; place-items: center; font-weight: 600; letter-spacing: -0.02em; }
-  .art__related { display: grid; border-top: 1px solid var(--line-strong); margin-top: var(--s-5); }
-  @media (min-width: 900px) { .art__related { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-6); } }
+  .art__related { display: grid; gap: var(--s-7) var(--s-6); margin-top: var(--s-6); }
+  @media (min-width: 900px) { .art__related { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .art__cover { margin-top: var(--s-6); border-radius: var(--r-3); overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/9; max-width: 64rem !important; box-shadow: 0 40px 100px -40px rgb(32 213 139 / 0.35); }
+  .art__cover img { width: 100%; height: 100%; object-fit: cover; }
+  .art__progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; pointer-events: none; }
+  .art__progress span { display: block; height: 100%; background: var(--brand); box-shadow: 0 0 12px var(--brand); transform-origin: left; transform: scaleX(0); }
+  .art__pager { display: grid; gap: var(--s-4); margin-top: var(--s-8); }
+  @media (min-width: 760px) { .art__pager { grid-template-columns: 1fr 1fr; } }
+  .art__pg { display: grid; gap: 0.5rem; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: var(--r-3); background: rgb(255 255 255 / 0.02); transition: border-color var(--t-med), background var(--t-med), transform var(--t-med) var(--ease); }
+  .art__pg:hover { border-color: rgb(32 213 139 / 0.4); background: var(--brand-soft); transform: translateY(-2px); }
+  .art__pg .mono { color: var(--brand); text-transform: uppercase; letter-spacing: 0.1em; }
+  .art__pg strong { color: var(--ink); font-size: 1.0625rem; line-height: 1.3; }
+  .art__pg--next { text-align: right; }
 </style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+  const body = document.querySelector<HTMLElement>('.art__body');
+  if (bar && body) {
+    let t = false;
+    const upd = () => { t = false; const r = body.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (innerHeight * 0.3 - r.top) / (r.height - innerHeight * 0.4))); bar.style.transform = `scaleX(${p})`; };
+    addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+</script>

@@ -3,7 +3,7 @@ title: How to Hire a YouTube Video Editor (Without Wasting a Month)
 description: A practical guide to hiring a YouTube video editor — where to look, what to ask, how to run a paid test, and the red flags to walk away from.
 category: youtube-editing
 publishDate: 2026-11-18
-draft: true
+draft: false
 intent: Creators deciding how to find and evaluate an editor for long-form YouTube videos.
 related:
   - how-much-does-long-form-youtube-editing-cost

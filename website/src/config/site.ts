@@ -23,8 +23,8 @@ export const site = {
    * country code (used in wa.me links); `display` is how it's shown.
    */
   whatsapp: {
-    number: '919142960017',
-    display: '+91 91429 60017',
+    number: '917782968105',
+    display: '+91 77829 68105',
     message: 'Hi Longform Edits, I want to get my long-form videos edited.',
   },
 

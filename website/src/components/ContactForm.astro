@@ -11,7 +11,7 @@
 import { site } from '../config/site';
 import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budgets } from '../data/contact';
 ---
-<form class="cf" action="/api/contact" method="post" novalidate data-contact-form>
+<form class="cf" action="/api/contact.php" method="post" novalidate data-contact-form>
   <input type="hidden" name="started_at" value="" data-started />
   <div class="cf__hp" aria-hidden="true">
     <label for="company_website">Leave this field empty</label>
@@ -31,6 +31,12 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
         <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="email-err" />
         <p class="field__err" id="email-err" data-err></p>
       </div>
+    </div>
+    <div class="field">
+      <label for="phone">Phone / WhatsApp number <span aria-hidden="true">*</span></label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+91 98765 43210" aria-describedby="phone-hint phone-err" />
+      <p class="field__hint" id="phone-hint">Include your country code. We'll only use it to talk about your project.</p>
+      <p class="field__err" id="phone-err" data-err></p>
     </div>
     <div class="field">
       <label for="channel">YouTube channel or website <span aria-hidden="true">*</span></label>
@@ -123,7 +129,9 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
   <div class="cf__ok">
     <p class="eyebrow eyebrow--plain">Received</p>
     <h2 class="h3">Thanks — your project details are with us.</h2>
-    <p>We'll reply by email to the address you gave, to confirm the details and how to send your footage. If you don't see our reply, check your spam folder or email <a class="link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p>We've emailed you a confirmation. We'll reply by email or WhatsApp to confirm the details and how to send your footage. If you don't see our email, check your spam folder.</p>
+    <p>Want a faster reply? Send the same details to us on WhatsApp.</p>
+    <a class="btn cf__wa" href="#" target="_blank" rel="noopener" data-wa-success>Send details on WhatsApp</a>
   </div>
 </template>
 
@@ -148,6 +156,7 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
     const messages = {
       name: 'Please enter your name.',
       email: 'Please enter a valid email address.',
+      phone: 'Please add a phone / WhatsApp number with country code.',
       channel: 'Please add your channel or website (or “Launching soon”).',
       content_type: 'Please choose the type of content.',
       volume: 'Please choose how many videos you need.',
@@ -168,6 +177,7 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
         const v = String(data.get(name) || '').trim();
         let bad = !v;
         if (name === 'email' && v) bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+        if (name === 'phone' && v) { const n = v.replace(/\D/g, '').length; bad = n < 7 || n > 15; }
         setError(name, bad ? msg : '');
         if (bad && !first) first = name;
       }
@@ -180,13 +190,13 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
 
     function summaryText() {
       const d = new FormData(form);
-      return ['Hi Longform Edits, here are my project details:', ...['name', 'email', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
+      return ['Hi Longform Edits, here are my project details:', ...['name', 'email', 'phone', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
         .map((k) => `${k.replace('_', ' ')}: ${d.get(k) || '-'}`)].join('\n');
     }
 
     function mailtoFallback() {
       const d = new FormData(form);
-      const lines = ['name', 'email', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
+      const lines = ['name', 'email', 'phone', 'channel', 'content_type', 'volume', 'final_length', 'raw_length', 'package', 'budget', 'details']
         .map((k) => `${k.replace('_', ' ')}: ${d.get(k) || '-'}`);
       return `mailto:${email}?subject=${encodeURIComponent('Project enquiry — ' + (d.get('name') || ''))}&body=${encodeURIComponent(lines.join('\n'))}`;
     }
@@ -217,7 +227,10 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
         const body = await res.json().catch(() => ({}));
         if (res.ok && body.ok === true) {
           const tpl = document.querySelector('[data-success]');
+          const summary = summaryText();
           form.replaceWith(tpl.content.cloneNode(true));
+          const waBtn = document.querySelector('[data-wa-success]');
+          if (waBtn) waBtn.href = `https://wa.me/${wa}?text=${encodeURIComponent(summary)}`;
           document.querySelector('.cf__ok h2')?.setAttribute('tabindex', '-1');
           document.querySelector('.cf__ok h2')?.focus();
           return;
@@ -277,6 +290,7 @@ import { contentTypes, finalLengths, rawLengths, volumes, packageOptions, budget
   .cf__submit .btn[disabled] { opacity: 0.6; cursor: progress; }
   .cf__status { padding: var(--s-5); border-radius: var(--r-2); display: grid; gap: var(--s-2); }
   .cf__status--err { background: #f8e9e4; border: 1px solid #e2b9ad; color: #5b1e12; }
-  :global(.cf__ok) { display: grid; gap: var(--s-4); padding: var(--s-7) var(--s-6); background: var(--green-tint); border-radius: var(--r-2); border: 1px solid rgb(23 96 61 / 0.25); }
+  :global(.cf__ok) { display: grid; gap: var(--s-4); justify-items: start; padding: var(--s-7) var(--s-6); background: var(--green-tint); border-radius: var(--r-3); border: 1px solid rgb(32 213 139 / 0.3); }
+  :global(.cf__wa) { --btn-bg: #25d366; --btn-bd: #25d366; --btn-fg: #052e16; }
   :global(.cf__ok h2:focus) { outline: none; }
 </style>

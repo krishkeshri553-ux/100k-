@@ -14,7 +14,8 @@
     "check:site": "node scripts/qa.mjs",
     "og": "node scripts/make-og.mjs",
     "typecheck": "astro check",
-    "export": "node scripts/export-html.mjs / ../exports/longformedits-home.html"
+    "export": "node scripts/export-html.mjs / ../exports/longformedits-home.html",
+    "covers": "node scripts/make-covers.mjs && python3 scripts/png-to-webp.py public/blog/covers"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "5.3.0",

@@ -1,37 +1,50 @@
 ---
 import type { Post } from '../lib/blog';
 import { categoryBySlug } from '../config/blog';
-import { formatDate, readingTime } from '../lib/blog';
+import { formatDate, readingTime, coverOf } from '../lib/blog';
 
-export interface Props { post: Post; index?: number; large?: boolean }
-const { post, index, large = false } = Astro.props;
+export interface Props { post: Post; large?: boolean; eager?: boolean; headingLevel?: 'h2' | 'h3' }
+const { post, large = false, eager = false, headingLevel: H = 'h3' } = Astro.props;
 const cat = categoryBySlug(post.data.category);
 ---
 <article class:list={['bc', { 'bc--large': large }]}>
-  <div class="bc__top mono">
-    {index !== undefined && <span class="bc__num">{String(index + 1).padStart(2, '0')}</span>}
-    <a href={`/blog/category/${post.data.category}/`} class="bc__cat">{cat?.name}</a>
-    {post.data.draft && <span class="tag tag--placeholder">Draft</span>}
+  <a href={`/blog/${post.id}/`} class="bc__media" tabindex="-1" aria-hidden="true">
+    <img src={coverOf(post.id)} alt="" width="1200" height="675" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </a>
+  <div class="bc__body">
+    <div class="bc__top mono">
+      <a href={`/blog/category/${post.data.category}/`} class="bc__cat">{cat?.name}</a>
+      <span>·</span><span>{readingTime(post.body)} min read</span>
+    </div>
+    <H class="bc__title"><a href={`/blog/${post.id}/`}>{post.data.title}</a></H>
+    <p class="bc__desc">{post.data.description}</p>
+    <p class="bc__meta mono">
+      <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+      <span class="bc__read" aria-hidden="true">Read →</span>
+    </p>
   </div>
-  <h3 class="bc__title"><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
-  <p class="bc__desc">{post.data.description}</p>
-  <p class="bc__meta mono">
-    <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
-    <span>·</span><span>{readingTime(post.body)} min read</span>
-  </p>
 </article>
 <style>
-  .bc { position: relative; display: grid; gap: var(--s-3); padding: var(--s-6) 0; border-bottom: 1px solid var(--line); align-content: start; }
-  .bc__top { display: flex; align-items: center; gap: var(--s-3); color: var(--muted); text-transform: uppercase; }
-  .bc__num { color: var(--green); }
-  .bc__cat { position: relative; z-index: 2; }
-  .bc__cat:hover { color: var(--green); }
-  .bc__title { font-size: var(--fs-h4); letter-spacing: -0.025em; line-height: 1.15; }
-  .bc--large .bc__title { font-size: var(--fs-h2); letter-spacing: -0.035em; line-height: 1.02; max-width: 20ch; }
+  .bc { position: relative; display: grid; gap: 1.1rem; align-content: start; }
+  .bc__media { display: block; aspect-ratio: 16/9; border-radius: var(--r-3); overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .bc__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  .bc:hover .bc__media img { transform: scale(1.04); }
+  .bc:hover .bc__media { border-color: rgb(32 213 139 / 0.4); }
+  .bc__body { display: grid; gap: 0.6rem; }
+  .bc__top { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .bc__cat { color: var(--brand); position: relative; z-index: 2; }
+  .bc__cat:hover { text-decoration: underline; }
+  .bc__title { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
+  .bc--large .bc__title { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.035em; }
   .bc__title a::after { content: ''; position: absolute; inset: 0; }
-  .bc__title a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size var(--t-med) var(--ease), color var(--t-fast); }
-  .bc:hover .bc__title a { background-size: 100% 2px; color: var(--green); }
-  .bc__desc { color: var(--ink-2); max-width: 40rem; font-size: 0.9875rem; }
-  .bc--large .bc__desc { font-size: var(--fs-lg); }
-  .bc__meta { display: flex; gap: var(--s-2); color: var(--muted); }
+  .bc__title a { transition: color var(--t-fast); }
+  .bc:hover .bc__title a { color: var(--brand); }
+  .bc__desc { color: var(--ink-2); font-size: 0.9375rem; }
+  .bc--large .bc__desc { font-size: var(--fs-lg); max-width: 40rem; }
+  .bc__meta { display: flex; justify-content: space-between; color: var(--muted); }
+  .bc__read { color: var(--brand); opacity: 0; transform: translateX(-6px); transition: opacity var(--t-med), transform var(--t-med) var(--ease); }
+  .bc:hover .bc__read { opacity: 1; transform: none; }
+  @media (min-width: 960px) {
+    .bc--large { grid-template-columns: 1.3fr 1fr; align-items: center; gap: var(--s-7); }
+  }
 </style>

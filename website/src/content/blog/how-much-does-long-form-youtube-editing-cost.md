@@ -3,7 +3,7 @@ title: How Much Does Long-Form YouTube Editing Cost?
 description: What drives the price of long-form YouTube editing — footage length, complexity, turnaround and volume — and how to compare quotes fairly before you hire.
 category: youtube-editing
 publishDate: 2026-11-17
-draft: true
+draft: false
 intent: Creators budgeting for outsourced long-form YouTube editing and comparing pricing models.
 related:
   - how-to-hire-a-youtube-video-editor

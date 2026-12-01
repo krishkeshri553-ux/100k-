@@ -1,7 +1,13 @@
 ---
-/** Homepage: every sample in a swipeable row of 9:16 cards. */
+/**
+ * Homepage samples carousel. Native scroll-snap (smooth momentum on touch) plus:
+ * prev/next with end states, progress bar, visible-range counter, mouse drag,
+ * keyboard arrows, gentle autoplay that pauses on hover/focus/touch, off-screen
+ * and hidden tabs, and never runs with reduced motion.
+ */
 import SampleCard from './SampleCard.astro';
 import { samples } from '../data/portfolio';
+const total = samples.length;
 ---
 <section class="section srail" id="work" aria-labelledby="srail-title">
   <div class="container">
@@ -13,34 +19,133 @@ import { samples } from '../data/portfolio';
       <p class="lede" data-reveal style="--d:140ms">Before-and-after cuts and the timelines behind them. Tap any sample to watch it with sound.</p>
     </div>
   </div>
-  <div class="srail__scroller" data-srail tabindex="0" aria-label="Edit samples (scrollable)">
-    <ul role="list" class="srail__track">
-      {samples.map((s, i) => <li><SampleCard sample={s} index={i} /></li>)}
-    </ul>
-  </div>
-  <div class="container srail__ctrl">
-    <div class="srail__btns">
-      <button type="button" class="srail__btn" data-srail-prev aria-label="Previous samples">←</button>
-      <button type="button" class="srail__btn" data-srail-next aria-label="Next samples">→</button>
+
+  <div class="srail__viewport" data-carousel role="region" aria-roledescription="carousel" aria-label="Edit samples">
+    <div class="srail__scroller" data-track tabindex="0" aria-label={`${total} edit samples — use arrow keys to browse`}>
+      <ul role="list" class="srail__track">
+        {samples.map((s, i) => (
+          <li class="srail__slide" data-slide aria-roledescription="slide" aria-label={`${i + 1} of ${total}`}>
+            <SampleCard sample={s} index={i} />
+          </li>
+        ))}
+      </ul>
     </div>
-    <a href="/work/" class="btn btn--ghost">See all {samples.length} samples <span class="btn__arrow" aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="container srail__ctrl">
+    <div class="srail__nav">
+      <button type="button" class="srail__btn" data-prev aria-label="Previous samples" disabled>←</button>
+      <button type="button" class="srail__btn" data-next aria-label="Next samples">→</button>
+      <span class="srail__count mono" data-count aria-live="polite">01–04 / {String(total).padStart(2, '0')}</span>
+    </div>
+    <div class="srail__progress" aria-hidden="true"><span data-progress></span></div>
+    <a href="/work/" class="btn btn--ghost">See all {total} samples <span class="btn__arrow" aria-hidden="true">→</span></a>
   </div>
 </section>
+
 <script>
-  const sc = document.querySelector<HTMLElement>('[data-srail]');
-  if (sc) {
-    const step = () => ((sc.querySelector('li')?.getBoundingClientRect().width ?? 240) + 16) * 2;
-    document.querySelector('[data-srail-prev]')?.addEventListener('click', () => sc.scrollBy({ left: -step(), behavior: 'smooth' }));
-    document.querySelector('[data-srail-next]')?.addEventListener('click', () => sc.scrollBy({ left: step(), behavior: 'smooth' }));
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+  if (root) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const section = root.closest('section')!;
+    const prev = section.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = section.querySelector<HTMLButtonElement>('[data-next]')!;
+    const count = section.querySelector<HTMLElement>('[data-count]')!;
+    const bar = section.querySelector<HTMLElement>('[data-progress]')!;
+    const total = slides.length;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stepWidth = () => slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(slides[0].parentElement!).columnGap || '16');
+    const go = (dir: 1 | -1) => track.scrollBy({ left: dir * stepWidth(), behavior: reduce ? 'auto' : 'smooth' });
+
+    // State: buttons, progress, counter, which slides are fully visible.
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = track.scrollWidth - track.clientWidth;
+      const x = track.scrollLeft;
+      prev.disabled = x <= 4;
+      next.disabled = x >= max - 4;
+      bar.style.transform = `scaleX(${max > 0 ? Math.max(0.06, x / max) : 1})`;
+      const vr = track.getBoundingClientRect();
+      const visible = slides.map((s, i) => { const r = s.getBoundingClientRect(); return { i, full: r.left >= vr.left - 2 && r.right <= vr.right + 2 }; });
+      visible.forEach(({ i, full }) => slides[i].classList.toggle('is-out', !full));
+      const ids = visible.filter((v) => v.full).map((v) => v.i);
+      if (ids.length) count.textContent = `${pad(ids[0] + 1)}–${pad(ids[ids.length - 1] + 1)} / ${pad(total)}`;
+    };
+    track.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    prev.addEventListener('click', () => { hold(); go(-1); });
+    next.addEventListener('click', () => { hold(); go(1); });
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); hold(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); hold(); go(-1); }
+    });
+
+    // Mouse drag (touch already scrolls natively). A drag doesn't trigger the card's click.
+    let down = false, moved = false, x0 = 0, s0 = 0;
+    track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft; });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (Math.abs(e.clientX - x0) > 5) { moved = true; track.classList.add('is-drag'); hold(); }
+      if (moved) track.scrollLeft = s0 - (e.clientX - x0);
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return; down = false;
+      if (moved) { track.classList.remove('is-drag'); track.scrollBy({ left: 0 }); }
+    });
+    track.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+
+    // Autoplay: one card every 3.5 s; loops back to the start; pauses whenever the visitor is engaged.
+    let timer = 0, paused = false, inView = false, heldUntil = 0;
+    function hold() { heldUntil = Date.now() + 8000; }
+    const tick = () => {
+      if (!paused && inView && !document.hidden && Date.now() > heldUntil) {
+        const max = track.scrollWidth - track.clientWidth;
+        if (track.scrollLeft >= max - 4) track.scrollTo({ left: 0, behavior: 'smooth' }); else go(1);
+      }
+    };
+    if (!reduce) {
+      timer = window.setInterval(tick, 3500);
+      for (const ev of ['pointerenter', 'focusin', 'touchstart']) root.addEventListener(ev, () => { paused = true; }, { passive: true });
+      for (const ev of ['pointerleave', 'focusout']) root.addEventListener(ev, () => { paused = false; hold(); });
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.35 }).observe(root);
+    }
+    // Pause while the video dialog is open.
+    document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-play]')) hold(); });
+    void timer;
   }
 </script>
+
 <style>
-  .srail__scroller { scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.5rem 0 1rem; }
+  .srail__scroller {
+    --pad: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
+    scrollbar-width: none; padding: 0.75rem 0 1rem; outline-offset: -4px; cursor: grab;
+  }
   .srail__scroller::-webkit-scrollbar { display: none; }
-  .srail__track { display: flex; gap: 1rem; padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); width: max-content; }
-  .srail__track li { width: clamp(13rem, 58vw, 16rem); scroll-snap-align: start; }
-  .srail__ctrl { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin-top: var(--s-5); flex-wrap: wrap; }
-  .srail__btns { display: flex; gap: 0.5rem; }
-  .srail__btn { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); transition: background var(--t-fast), border-color var(--t-fast); }
-  .srail__btn:hover { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .srail__scroller.is-drag { cursor: grabbing; scroll-snap-type: none; }
+  .srail__scroller.is-drag :global(.sc__frame) { pointer-events: none; }
+  .srail__track { display: flex; column-gap: 1rem; padding-inline: var(--pad); width: max-content; }
+  .srail__slide { width: clamp(13rem, 62vw, 16.5rem); scroll-snap-align: start; transition: opacity 500ms var(--ease), transform 600ms var(--ease); user-select: none; }
+  .srail__slide.is-out { opacity: 0.45; transform: scale(0.97); }
+  @media (hover: none) { .srail__slide.is-out { opacity: 0.75; transform: none; } }
+
+  .srail__ctrl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
+  .srail__nav { display: flex; align-items: center; gap: 0.5rem; }
+  .srail__btn { width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); font-size: 1.1rem; transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast); }
+  .srail__btn:hover:not(:disabled) { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .srail__btn:disabled { opacity: 0.3; cursor: default; }
+  .srail__count { color: var(--muted); margin-left: 0.5rem; min-width: 7.5ch; }
+  .srail__progress { height: 2px; background: rgb(255 255 255 / 0.1); border-radius: 2px; overflow: hidden; }
+  .srail__progress span { display: block; height: 100%; background: var(--brand); box-shadow: 0 0 10px var(--brand); transform-origin: left; transform: scaleX(0.06); transition: transform 300ms var(--ease); }
+  @media (max-width: 700px) {
+    .srail__ctrl { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+    .srail__progress { grid-row: 1; }
+    .srail__ctrl .btn { width: 100%; }
+  }
 </style>

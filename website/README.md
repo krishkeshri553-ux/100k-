@@ -3,7 +3,7 @@
 Marketing site for **Longform Edits**, a done-for-you long-form video editing service.
 Production domain: **https://longformedits.com**
 
-Static [Astro](https://astro.build) site + one serverless function (`api/contact.js`) for the project enquiry form.
+Static [Astro](https://astro.build) site + one PHP endpoint (`public/api/contact.php`) for the project enquiry form, hosted on Hostinger.
 No client-side framework; ~2 KB of site-wide JavaScript.
 
 ```bash

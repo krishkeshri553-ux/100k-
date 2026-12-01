@@ -78,7 +78,7 @@ for (const w of widths) {
   await p.click('[data-submit]');
   const errCount = await p.$$eval('[data-err]', (els) => els.filter((e) => e.textContent.trim()).length);
   if (errCount < 5) fails.push(`form: expected validation errors, got ${errCount}`);
-  await p.fill('#name', 'QA Tester'); await p.fill('#email', 'qa@example.com'); await p.fill('#channel', 'youtube.com/@qa');
+  await p.fill('#name', 'QA Tester'); await p.fill('#email', 'qa@example.com'); await p.fill('#phone', '+91 98765 43210'); await p.fill('#channel', 'youtube.com/@qa');
   await p.selectOption('#content_type', { index: 1 }); await p.selectOption('#volume', { index: 1 });
   await p.waitForTimeout(3100);
   await p.click('[data-submit]');
