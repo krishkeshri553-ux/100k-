@@ -19,7 +19,7 @@
     const title = dlg.querySelector<HTMLElement>('[data-title]')!;
     let opener: HTMLElement | null = null;
     const close = () => { if (dlg.open) dlg.close(); };
-    dlg.addEventListener('close', () => { frame.innerHTML = ''; document.body.style.overflow = ''; opener?.focus(); });
+    dlg.addEventListener('close', () => { frame.innerHTML = ''; document.body.style.overflow = ''; document.dispatchEvent(new CustomEvent('lfe:video', { detail: { open: false } })); opener?.focus({ preventScroll: true }); });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
     dlg.querySelector('[data-close]')!.addEventListener('click', close);
     document.addEventListener('click', (e) => {
@@ -36,6 +36,7 @@
       title.textContent = btn.dataset.title || '';
       document.body.style.overflow = 'hidden';
       dlg.showModal();
+      document.dispatchEvent(new CustomEvent('lfe:video', { detail: { open: true } }));
     });
   }
 </script>
